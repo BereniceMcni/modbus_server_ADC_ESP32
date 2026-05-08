@@ -32,13 +32,21 @@ static void modbus_event_task(void *pvParameters)
     uint16_t last_led = 0;
 
     while (1) {
-        mb_event_group_t ev = mbc_slave_check_event(handle, MB_EVENT_HOLDING_REG_WR);
-        if (!(ev & MB_EVENT_HOLDING_REG_WR)) continue;
+        // Suscribirse a RD y WR para evitar que la queue de notificaciones se llene
+        // con eventos RD no consumidos (que bloquearían el procesamiento de eventos WR).
+        mbc_slave_check_event(handle, MB_EVENT_HOLDING_REG_WR | MB_EVENT_HOLDING_REG_RD);
 
+        // Vaciar TODOS los ítems pendientes en la queue. Si sólo se lee uno por ciclo,
+        // un ítem RD al frente puede dejar huérfano al ítem WR del LED.
         mb_param_info_t info;
-        if (mbc_slave_get_param_info(handle, &info, 10) != ESP_OK) continue;
-        if (!(info.type & MB_EVENT_HOLDING_REG_WR)) continue;
-        if (info.mb_offset != LED_OFFSET) continue;
+        bool led_written = false;
+        while (mbc_slave_get_param_info(handle, &info, 0) == ESP_OK) {
+            if ((info.type & MB_EVENT_HOLDING_REG_WR) && (info.mb_offset == LED_OFFSET)) {
+                led_written = true;
+            }
+        }
+
+        if (!led_written) continue;
 
         mbc_slave_lock(handle);
         uint16_t val = s_led_reg;

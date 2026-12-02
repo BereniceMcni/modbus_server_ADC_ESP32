@@ -102,12 +102,11 @@ esp_err_t modbus_slave_init(void)
         .access       = MB_ACCESS_RW,
     };
     ESP_ERROR_CHECK(mbc_slave_set_descriptor(s_mb_handle, area));
+    ESP_ERROR_CHECK(mbc_slave_start(s_mb_handle));
 
     ESP_ERROR_CHECK(uart_set_pin(MB_PORT_NUM, MB_UART_TXD, MB_UART_RXD,
                                  MB_UART_RTS, UART_PIN_NO_CHANGE));
     ESP_ERROR_CHECK(uart_set_mode(MB_PORT_NUM, UART_MODE_RS485_HALF_DUPLEX));
-
-    ESP_ERROR_CHECK(mbc_slave_start(s_mb_handle));
 
     xTaskCreate(modbus_event_task, "mb_event", 4096, s_mb_handle, 5, NULL);
 
@@ -122,4 +121,4 @@ esp_err_t modbus_slave_update_registers(const uint16_t values[6])
     memcpy(s_adc_regs, values, sizeof(s_adc_regs));
     mbc_slave_unlock(s_mb_handle);
     return ESP_OK;
-}
+}     

@@ -25,9 +25,9 @@ void app_main(void)
         modbus_slave_update_registers(adc_values);
 
         // Log ampliado
-        ESP_LOGI(TAG, "ADC → HR | [0]=%u [1]=%u [2]=%u [3]=%u [4]=%u [5]=%u",
-                 adc_values[0], adc_values[1], adc_values[2], adc_values[3],
-                 adc_values[4], adc_values[5]);
+        ESP_LOGI(TAG, "ADC → HR | [0]=%.2f [1]=%.2f [2]=%.2f [3]=%.2f [4]=%.2f [5]=%.2f",
+                 adc_values[0]/100.0f, adc_values[1]/100.0f, adc_values[2]/100.0f, adc_values[3]/100.0f,
+                 adc_values[4]/100.0f, adc_values[5]/100.0f);
 
         vTaskDelayUntil(&xLastWakeTime, pdMS_TO_TICKS(SAMPLE_PERIOD_MS));
     }
